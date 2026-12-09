@@ -1373,14 +1373,14 @@ Os valores são os que o e-mail mostra. `construcao_nova` só é `true` quando o
   "ano": 2026,
   "compradores": [
     { "id": "c-ana", "nome": "Ana", "contacto": null },
-    { "id": "c-bruno", "nome": "Bruno", "contacto": null },
+    { "id": "c-bernardo", "nome": "Bernardo", "contacto": null },
     { "id": "c-carla", "nome": "Carla", "contacto": null },
     { "id": "c-duarte", "nome": "Duarte", "contacto": null },
     { "id": "c-eva", "nome": "Eva", "contacto": null }
   ],
   "pesquisas": [
     { "id": "p-ana", "comprador_id": "c-ana", "tipologia": "T2", "preco_max": 400000, "zonas": ["Lisboa/Lumiar", "Lisboa/Telheiras"], "garagem_obrigatoria": true, "menos_de_anos": null },
-    { "id": "p-bruno", "comprador_id": "c-bruno", "tipologia": "T3", "preco_max": 550000, "zonas": ["Lisboa/Carnide"], "garagem_obrigatoria": false, "menos_de_anos": 5 },
+    { "id": "p-bernardo", "comprador_id": "c-bernardo", "tipologia": "T3", "preco_max": 550000, "zonas": ["Lisboa/Carnide"], "garagem_obrigatoria": false, "menos_de_anos": 5 },
     { "id": "p-carla", "comprador_id": "c-carla", "tipologia": "T1", "preco_max": 250000, "zonas": ["Odivelas/Odivelas", "Odivelas/Póvoa de Santo Adrião"], "garagem_obrigatoria": false, "menos_de_anos": null },
     { "id": "p-duarte", "comprador_id": "c-duarte", "tipologia": "T2", "preco_max": 350000, "zonas": ["Loures/Moscavide", "Lisboa/Lumiar"], "garagem_obrigatoria": true, "menos_de_anos": 5 },
     { "id": "p-eva", "comprador_id": "c-eva", "tipologia": "T4", "preco_max": 900000, "zonas": ["Lisboa/Santa Clara"], "garagem_obrigatoria": false, "menos_de_anos": null }
@@ -1417,7 +1417,7 @@ Os valores são os que o e-mail mostra. `construcao_nova` só é `true` quando o
 Resultado esperado (o `gerar-gabarito` tem de reproduzir isto; serve de conferência manual):
 - Rodada 1, 10 itens:
   - Ana: A01 entra, A02 a confirmar [garagem], A06 entra.
-  - Bruno: A09 entra, A11 a confirmar [ano].
+  - Bernardo: A09 entra, A11 a confirmar [ano].
   - Carla: A13 entra, A14 entra.
   - Duarte: A05 entra, A07 a confirmar [garagem].
   - Eva: A17 entra.
@@ -2644,7 +2644,7 @@ O `estado.json` (último UID) continua local, em `dados/`. Os outros ficheiros d
 
 - [ ] **Passo 2: Conferir os nomes contra a Mesa**
 
-Run: `grep -n "create or replace function public.criar_comprador\|create or replace function public.registar_anuncio" -A 20 "/Users/rcastrodigital/Cliente X/pesquisa-imoveis/supabase/migrations/"*.sql | grep -o "p_[a-z_]*" | sort -u`
+Run: `grep -n "create or replace function public.criar_comprador\|create or replace function public.registar_anuncio" -A 20 "<pasta-da-mesa>/supabase/migrations/"*.sql | grep -o "p_[a-z_]*" | sort -u`
 Expected: os parâmetros listados acima e nenhum outro. Se aparecer `ultima_atualizacao` com outro nome em `pesquisas`, corrigir o passo 7.
 
 - [ ] **Passo 3: Commit**
