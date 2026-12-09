@@ -2,7 +2,7 @@
 
 > **Para agentes:** SUB-SKILL OBRIGATÓRIA: usar superpowers:subagent-driven-development (recomendado) ou superpowers:executing-plans para implementar tarefa a tarefa. Os passos usam checkbox (`- [ ]`). Na ZX LAB a execução roda dentro do `/dev-autonomo`.
 
-**Goal:** Agente que lê os alertas de imóveis do Gmail do corretor, cruza com os compradores dele e entrega o resumo com a mensagem pronta para o consultor de cada anúncio. Funciona como skill do Claude Code e do Codex, como pacote OpenClaw/Grok Bot e como rotina diária.
+**Goal:** Agente que lê os alertas de imóveis do Gmail do corretor, cruza com os compradores dele e entrega o resumo com a mensagem pronta para o consultor de cada anúncio. Funciona como skill do Claude Code e do Codex, como skill de um agente do OpenBot (ou do Grok Bot) e como rotina diária.
 
 **Architecture:** Modo B da spec. O modelo faz extração, dedup, match e mensagens seguindo `SKILL.md` e `regras/`. O código determinístico fica em `scripts/`:
 - `ler-alertas.mjs` (IMAP + estado de UID);
@@ -27,7 +27,7 @@ O modo C (Supabase da Mesa) é só um documento-adaptador. A consistência entre
 | D4 | **Zona comparada sem maiúsculas nem acentos** ("Povoa" = "Póvoa") | Os e-mails dos portais variam na grafia |
 | D5 | **`dados/ultimo-resumo.json`** guarda a numeração do último resumo; "contactei 1 e 3" lê dele. Rodada sem novidades não o sobrescreve | O passo 7 da spec precisa saber o que é o "1" |
 | D6 | **Candidatos de uma rodada:** imóveis novos ou com preço mudado nesta rodada, que batem com a pesquisa e não foram contactados para aquele comprador | Evita repetir o mesmo imóvel em todas as rodadas |
-| D7 | **Rotina silenciosa:** no OpenClaw a resposta é `HEARTBEAT_OK` (o cron não a entrega, ver `docs/automation/cron-jobs.md` linha 202 do OpenClaw 2026.3.8); no agendador do sistema não se envia e-mail | Spec: "Na rotina, fica em silêncio" |
+| D7 | **Rotina silenciosa:** no OpenBot a resposta é `[[no-update]]` e a Rotina não entrega nada (dica da própria Rotina no app, conferida em 09/Dez/26); no agendador do sistema não se envia e-mail | Spec: "Na rotina, fica em silêncio" |
 | D8 | **A palavra-passe de aplicação não passa pelo chat.** O agente cria `~/.corretor-ia/config.env` com o e-mail e abre o ficheiro no editor para o corretor colar a palavra-passe | Credencial fora do histórico do modelo |
 | D9 | **O repo nasce privado e só fica público na Tarefa 19,** depois dos gates e do OK do Rafael | Repo público é conteúdo publicado |
 
@@ -46,8 +46,8 @@ corretor-ia/
 │   ├── exportar-excel.mjs         xlsx com foto (Tarefa 5)
 │   └── validar-dados.mjs          schema dos dados (Tarefa 6)
 ├── cascas/
-│   ├── instalar.mjs               escreve a SKILL fina em claude/codex/openclaw (Tarefa 10)
-│   ├── claude-codex/LEIAME.md · openclaw/LEIAME.md      (Tarefa 10)
+│   ├── instalar.mjs               escreve a SKILL fina em claude/codex/openbot (Tarefa 10)
+│   ├── claude-codex/LEIAME.md · openbot/LEIAME.md       (Tarefa 10)
 │   └── rotina/agendar.mjs · enviar-resumo.mjs · LEIAME.md   (Tarefa 11)
 ├── adaptadores/mesa-supabase.md   (Tarefa 12)
 ├── dados/                         local, ignorado pelo git
@@ -1994,7 +1994,6 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ---
 name: corretor-ia
 description: Corretor IA da ZX LAB. Lê os alertas de imóveis que os portais enviam por e-mail, cruza-os com os compradores do corretor e prepara a mensagem para o consultor de cada anúncio. Usar quando o corretor pedir novidades ou imóveis novos, falar de compradores ou alertas, disser "contactei", pedir o Excel de um comprador ou pedir para configurar o Corretor IA.
-metadata: {"openclaw":{"emoji":"🏠","requires":{"bins":["node"]}}}
 ---
 
 # Corretor IA
@@ -2065,10 +2064,12 @@ Regras da conversa:
 4. **Compradores.** Segue "Novo comprador".
 5. **Onde receber os resumos.** Pergunta:
    - **Aqui no Claude Code ou no Codex:** já está pronto. Para abrir noutra pasta, corre `node cascas/instalar.mjs --destino claude` (ou `codex`).
-   - **No OpenClaw ou no Grok Bot:**
-     1. Corre `node cascas/instalar.mjs --destino openclaw`.
-     2. Pergunta o canal e o destino (por exemplo `telegram` e o id do chat).
-     3. Agenda: `openclaw cron add --name corretor-ia --cron "0 9,18 * * *" --tz Europe/Lisbon --session isolated --announce --channel <canal> --to <destino> --message "Faz a rodada do Corretor IA em modo rotina-bot."`
+   - **Num agente do OpenBot:**
+     1. Pergunta qual agente do OpenBot recebe o Corretor IA. Cada agente tem uma pasta em `~/OpenBot/Agents/`.
+     2. Corre `node cascas/instalar.mjs --destino openbot --agente "<pasta do agente>"`.
+     3. Guia a criação da Rotina no OpenBot: aba Routines, nova rotina para esse agente, horário personalizado `0 9,18 * * *`, entrega no WhatsApp ou no Telegram do corretor e a instrução `Faz a rodada do Corretor IA em modo rotina-bot.`
+     4. Pede ao corretor para carregar em "Run now" na rotina e confirma que o resumo chegou.
+   - **No Grok Bot:** segue `cascas/openbot/LEIAME.md`, secção Grok Bot.
    - **Rotina no computador (resumo por e-mail):**
      1. Corre `node cascas/rotina/agendar.mjs --motor claude` (ou `--motor codex`).
      2. Avisa que só corre com o computador ligado.
@@ -2089,14 +2090,14 @@ O corretor dita, por exemplo: "Ana, T2, até 350 mil, Alvalade ou Areeiro, com g
 
 Começa de três maneiras:
 - pedido do corretor ("há novidades?");
-- `modo rotina-bot`, pelo cron do OpenClaw;
+- `modo rotina-bot`, pela Rotina do OpenBot;
 - `modo rotina-email`, pelo agendador do computador.
 
 1. **Ler.** Corre `node scripts/ler-alertas.mjs`.
    - Se a resposta tiver `erro`, segue a tabela de erros e para.
    - Guarda `uidvalidity`, `dados_dir` e o maior `uid`.
 2. **Sem e-mails novos.**
-   - Em `rotina-bot`, responde só `HEARTBEAT_OK`.
+   - Em `rotina-bot`, responde só `[[no-update]]`.
    - Em `rotina-email`, não respondes nada e não envias e-mail.
    - Em pedido manual, responde `Sem imóveis novos desde <ultimo_resumo em hora de Lisboa>` (ou `Sem imóveis novos na etiqueta.` se for `null`).
 3. **Separar.** Um e-mail é alerta quando tem ligações para anúncios de imóveis de um portal. Newsletter, publicidade ou outro e-mail vai para a lista de **ignorados** (o UID dele).
@@ -2198,8 +2199,8 @@ Se `node scripts/ler-alertas.mjs --testar` falhar por configuração, começa pe
 
 - [ ] **Passo 3: Frontmatter válido para as 3 plataformas**
 
-Run: `node -e "const t=require('fs').readFileSync('SKILL.md','utf8');const f=t.split('---')[1];for(const l of f.trim().split('\n')){const k=l.split(':')[0];if(!/^[a-z]+$/.test(k))throw new Error('linha inválida: '+l)};JSON.parse(f.match(/metadata: (.*)/)[1]);console.log('frontmatter ok')"`
-Expected: `frontmatter ok` (uma chave por linha e metadata em JSON numa linha, como pede o OpenClaw).
+Run: `node -e "const k=require('fs').readFileSync('SKILL.md','utf8').split('---')[1].trim().split('\n').map(l=>l.split(':')[0]).join();if(k!=='name,description')throw new Error('chaves: '+k);console.log('frontmatter ok')"`
+Expected: `frontmatter ok` (só `name` e `description`, uma chave por linha: formato que o Claude Code, o Codex e as pastas de skills do OpenBot leem).
 
 - [ ] **Passo 4: Gate PT-PT**
 
@@ -2217,13 +2218,15 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 ---
 
-### Tarefa 10: Cascas de instalação (Claude Code, Codex, OpenClaw)
+### Tarefa 10: Cascas de instalação (Claude Code, Codex, OpenBot)
 
 **Files:**
-- Create: `cascas/instalar.mjs`, `cascas/claude-codex/LEIAME.md`, `cascas/openclaw/LEIAME.md`
+- Create: `cascas/instalar.mjs`, `cascas/claude-codex/LEIAME.md`, `cascas/openbot/LEIAME.md`
 - Test: `testes/instalar.test.mjs`
 
 A SKILL instalada é **fina**: aponta para o repositório pelo caminho absoluto. Não usamos symlink porque falha no Windows sem modo de programador.
+
+No OpenBot a skill não vai para a pasta do utilizador: vai para a pasta do agente que o corretor escolher (`~/OpenBot/Agents/<id>/`), em `.claude/skills/` (lida quando o agente corre no Claude Code) e em `.agents/skills/` (lida no Codex). É o mesmo formato das skills que o próprio OpenBot instala, como `openbot-data`.
 
 - [ ] **Passo 1: Teste que falha** — `testes/instalar.test.mjs`
 
@@ -2232,25 +2235,36 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { instalar, remover, skillFina, destinoDe } from '../cascas/instalar.mjs';
+import { instalar, remover, skillFina, destinosDe } from '../cascas/instalar.mjs';
 import { REPO } from '../scripts/lib/config.mjs';
 
 describe('instalar', () => {
-  it.each([['claude', '.claude'], ['codex', '.codex'], ['openclaw', '.openclaw']])('escreve a SKILL fina para %s', (d, pasta) => {
+  it.each([['claude', '.claude'], ['codex', '.codex']])('escreve a SKILL fina para %s', (d, pasta) => {
     const casa = mkdtempSync(join(tmpdir(), 'cia-casa-'));
-    const f = instalar(d, { casa });
+    const [f] = instalar(d, { casa });
     expect(f).toBe(join(casa, pasta, 'skills', 'corretor-ia', 'SKILL.md'));
     const t = readFileSync(f, 'utf8');
     expect(t).toMatch(/^---\nname: corretor-ia\n/);
     expect(t).toContain(join(REPO, 'SKILL.md'));
-    expect(t.includes('"openclaw"')).toBe(d === 'openclaw');
     remover(d, { casa });
     expect(existsSync(f)).toBe(false);
   });
-  it('recusa destino desconhecido', () => expect(() => destinoDe('outro', '/x')).toThrow(/claude, codex ou openclaw/));
-  it('a SKILL fina tem frontmatter de uma linha por chave', () => {
-    const fm = skillFina('openclaw', '/repo').split('---')[1].trim().split('\n');
-    expect(fm.map((l) => l.split(':')[0])).toEqual(['name', 'description', 'metadata']);
+  it('no OpenBot escreve nas duas pastas de skills do agente', () => {
+    const agente = mkdtempSync(join(tmpdir(), 'cia-agente-'));
+    const fs = instalar('openbot', { agente });
+    expect(fs).toEqual([
+      join(agente, '.claude', 'skills', 'corretor-ia', 'SKILL.md'),
+      join(agente, '.agents', 'skills', 'corretor-ia', 'SKILL.md'),
+    ]);
+    for (const f of fs) expect(readFileSync(f, 'utf8')).toContain(join(REPO, 'SKILL.md'));
+    remover('openbot', { agente });
+    for (const f of fs) expect(existsSync(f)).toBe(false);
+  });
+  it('OpenBot sem pasta do agente é recusado', () => expect(() => destinosDe('openbot', {})).toThrow(/--agente/));
+  it('recusa destino desconhecido', () => expect(() => destinosDe('outro', { casa: '/x' })).toThrow(/claude, codex ou openbot/));
+  it('a SKILL fina tem só name e description', () => {
+    const fm = skillFina('/repo').split('---')[1].trim().split('\n');
+    expect(fm.map((l) => l.split(':')[0])).toEqual(['name', 'description']);
   });
 });
 ```
@@ -2264,44 +2278,52 @@ Expected: FAIL, módulo inexistente.
 
 ```js
 #!/usr/bin/env node
-// Instala a SKILL do Corretor IA no Claude Code, no Codex ou no OpenClaw.
-// Uso: node cascas/instalar.mjs --destino claude|codex|openclaw [--remover]
+// Instala a SKILL do Corretor IA no Claude Code, no Codex ou num agente do OpenBot.
+// Uso: node cascas/instalar.mjs --destino claude|codex [--remover]
+//      node cascas/instalar.mjs --destino openbot --agente <pasta do agente> [--remover]
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO } from '../scripts/lib/config.mjs';
 
-const PASTAS = { claude: '.claude', codex: '.codex', openclaw: '.openclaw' };
+const PASTAS = { claude: '.claude', codex: '.codex' };
 const DESCRICAO = 'Corretor IA da ZX LAB. Lê os alertas de imóveis do e-mail, cruza-os com os compradores e prepara a mensagem para o consultor de cada anúncio. Usar quando o corretor pedir novidades ou imóveis novos, falar de compradores ou alertas, disser "contactei", pedir o Excel de um comprador ou pedir para configurar o Corretor IA.';
 
-export function destinoDe(destino, casa = homedir()) {
-  if (!PASTAS[destino]) throw new Error('Destino tem de ser claude, codex ou openclaw');
-  return join(casa, PASTAS[destino], 'skills', 'corretor-ia', 'SKILL.md');
+export function destinosDe(destino, { casa = homedir(), agente } = {}) {
+  if (destino === 'openbot') {
+    if (!agente) throw new Error('No OpenBot indica a pasta do agente com --agente');
+    return ['.claude', '.agents'].map((p) => join(agente, p, 'skills', 'corretor-ia', 'SKILL.md'));
+  }
+  if (!PASTAS[destino]) throw new Error('Destino tem de ser claude, codex ou openbot');
+  return [join(casa, PASTAS[destino], 'skills', 'corretor-ia', 'SKILL.md')];
 }
 
-export function skillFina(destino, repo = REPO) {
-  const meta = destino === 'openclaw' ? '\nmetadata: {"openclaw":{"emoji":"🏠","requires":{"bins":["node"]}}}' : '';
-  return `---\nname: corretor-ia\ndescription: ${DESCRICAO}${meta}\n---\n\n# Corretor IA\n\nAs instruções completas estão em \`${join(repo, 'SKILL.md')}\`. Lê esse ficheiro inteiro antes de responder e segue-o à letra, com as regras da pasta \`${join(repo, 'regras')}\`.\n\nTodos os comandos correm a partir da pasta \`${repo}\`. Exemplo: \`cd "${repo}" && node scripts/ler-alertas.mjs\`.\n`;
+export function skillFina(repo = REPO) {
+  return `---\nname: corretor-ia\ndescription: ${DESCRICAO}\n---\n\n# Corretor IA\n\nAs instruções completas estão em \`${join(repo, 'SKILL.md')}\`. Lê esse ficheiro inteiro antes de responder e segue-o à letra, com as regras da pasta \`${join(repo, 'regras')}\`.\n\nTodos os comandos correm a partir da pasta \`${repo}\`. Exemplo: \`cd "${repo}" && node scripts/ler-alertas.mjs\`.\n`;
 }
 
-export function instalar(destino, { casa = homedir(), repo = REPO } = {}) {
-  const f = destinoDe(destino, casa);
-  mkdirSync(dirname(f), { recursive: true });
-  writeFileSync(f, skillFina(destino, repo));
-  return f;
+export function instalar(destino, { casa = homedir(), agente, repo = REPO } = {}) {
+  const fs = destinosDe(destino, { casa, agente });
+  for (const f of fs) {
+    mkdirSync(dirname(f), { recursive: true });
+    writeFileSync(f, skillFina(repo));
+  }
+  return fs;
 }
 
-export function remover(destino, { casa = homedir() } = {}) {
-  rmSync(dirname(destinoDe(destino, casa)), { recursive: true, force: true });
+export function remover(destino, { casa = homedir(), agente } = {}) {
+  for (const f of destinosDe(destino, { casa, agente })) rmSync(dirname(f), { recursive: true, force: true });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2);
-  const destino = a[a.indexOf('--destino') + 1];
+  const valor = (flag) => (a.includes(flag) ? a[a.indexOf(flag) + 1] : undefined);
+  const destino = valor('--destino');
+  const agente = valor('--agente');
   try {
-    if (a.includes('--remover')) { remover(destino); console.log(`Corretor IA removido do ${destino}.`); }
-    else console.log(`Corretor IA instalado em ${instalar(destino)}`);
+    if (a.includes('--remover')) { remover(destino, { agente }); console.log(`Corretor IA removido do ${destino}.`); }
+    else console.log(`Corretor IA instalado em:\n${instalar(destino, { agente }).join('\n')}`);
   } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
 ```
@@ -2330,30 +2352,41 @@ node cascas/instalar.mjs --destino codex
 Para remover: o mesmo comando com `--remover`.
 ````
 
-`cascas/openclaw/LEIAME.md`:
+`cascas/openbot/LEIAME.md`:
 
 ````markdown
-# OpenClaw e Grok Bot
+# OpenBot e Grok Bot
 
-1. Instalar a skill: `node cascas/instalar.mjs --destino openclaw`. A skill fica em `~/.openclaw/skills/corretor-ia/`.
-2. Confirmar que o OpenClaw a vê: `openclaw skills list` deve mostrar `corretor-ia`.
-3. Agendar as rodadas, às 9h e às 18h de Lisboa:
+## OpenBot (openbot.run)
+
+1. Escolher o agente do OpenBot que vai receber o Corretor IA. Cada agente tem uma pasta em `~/OpenBot/Agents/`.
+2. Instalar a skill nessa pasta:
 
    ```bash
-   openclaw cron add --name corretor-ia --cron "0 9,18 * * *" --tz Europe/Lisbon --session isolated --announce --channel <canal> --to <destino> --message "Faz a rodada do Corretor IA em modo rotina-bot."
+   node cascas/instalar.mjs --destino openbot --agente "<pasta do agente>"
    ```
 
-   Quando não há novidades, o agente responde `HEARTBEAT_OK` e o OpenClaw não entrega nada.
-4. A skill corre os scripts no computador onde o OpenClaw está instalado. Com o OpenClaw num servidor, o repositório e `~/.corretor-ia/config.env` têm de estar nesse servidor.
+   A skill fica em `.claude/skills/corretor-ia/` (para o agente a correr no Claude Code) e em `.agents/skills/corretor-ia/` (no Codex), dentro da pasta do agente.
+3. No OpenBot, abrir a aba Routines e criar uma rotina para esse agente:
+   - horário personalizado `0 9,18 * * *` (9h e 18h, na hora do computador);
+   - entrega no WhatsApp ou no Telegram do corretor, pelo conector do OpenBot;
+   - instrução: `Faz a rodada do Corretor IA em modo rotina-bot.`
+4. Carregar em "Run now" na rotina e confirmar que o resumo chega.
 
-Formato confirmado com a documentação do OpenClaw 2026.3.8 (`docs/tools/skills.md` e `docs/automation/cron-jobs.md`).
+Quando não há novidades, o agente responde `[[no-update]]` e o OpenBot não entrega nada. A rotina só corre com o OpenBot aberto num computador ligado.
+
+Formato conferido no OpenBot instalado em 09/Dez/26: pastas de skills do agente, Rotinas por horário e a dica `[[no-update]]` da própria rotina.
+
+## Grok Bot
+
+O formato de instalação no Grok Bot é confirmado na documentação atual dele durante a implementação, não de memória.
 ````
 
 - [ ] **Passo 6: Commit**
 
 ```bash
-git add cascas/instalar.mjs cascas/claude-codex cascas/openclaw testes/instalar.test.mjs
-git commit -m "feat: instalador da skill para Claude Code, Codex e OpenClaw
+git add cascas/instalar.mjs cascas/claude-codex cascas/openbot testes/instalar.test.mjs
+git commit -m "feat: instalador da skill para Claude Code, Codex e OpenBot
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
@@ -2531,7 +2564,7 @@ node cascas/rotina/agendar.mjs --motor claude    # ou --motor codex
 node cascas/rotina/agendar.mjs --remover
 ```
 
-- As rodadas correm às 9h e às 18h, na hora do computador. Só correm com o computador ligado; para correr sempre, use o OpenClaw num servidor (`cascas/openclaw/`).
+- As rodadas correm às 9h e às 18h, na hora do computador. Só correm com o computador ligado; o mesmo vale para a Rotina do OpenBot (`cascas/openbot/`).
 - O resumo chega por e-mail ao próprio Gmail configurado. Sem novidades, não chega nada.
 - O registo fica em `~/.corretor-ia/rotina.log`.
 - No Mac, a primeira execução pode pedir autorização de acesso a ficheiros para o `cron`: Definições do Sistema → Privacidade e Segurança → Acesso total ao disco.
@@ -2637,7 +2670,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 Agente da ZX LAB para corretores e consultores imobiliários em Portugal. Lê os alertas de imóveis que os portais enviam para o seu e-mail, cruza-os com os seus compradores e deixa a mensagem pronta para o consultor de cada anúncio. Quem envia é sempre o corretor.
 
-Funciona com **Claude Code e Codex**, com o OpenClaw ou o Grok Bot, e como rotina diária. Corre em Mac, Windows e Linux.
+Funciona com **Claude Code e Codex**, num agente do OpenBot ou no Grok Bot, e como rotina diária. Corre em Mac, Windows e Linux.
 
 ## Instalar
 
@@ -2666,7 +2699,7 @@ Também gera o Excel de um comprador, com a foto de cada imóvel ("manda o Excel
 ## Importante
 
 - **A palavra-passe de aplicação do Gmail dá acesso à caixa inteira.** O Corretor IA só lê a etiqueta `Alertas Imóveis`. A palavra-passe fica em `~/.corretor-ia/config.env`, fora desta pasta, e pode ser revogada a qualquer momento em https://myaccount.google.com/apppasswords.
-- **A rotina só corre com o computador ligado.** Para correr sempre, use o OpenClaw num servidor.
+- **A rotina só corre com o computador ligado**, também no OpenBot. Para correr sempre, use um computador que fica ligado.
 - O agente nunca envia mensagens por si e nunca inventa dados: o que o alerta não diz fica em branco.
 - Os imóveis vêm só dos alertas por e-mail; o agente não visita os sites dos portais.
 
@@ -2819,15 +2852,18 @@ node testes/ferramentas/avaliar.mjs --dados testes/.e2e/codex --rodada 1
 ```
 Expected: `"ok": true`. Conferir também `git status`: o Codex sai com 0 mesmo quando aborta.
 
-- [ ] **Passo 5: OpenClaw, rodada 1**
+- [ ] **Passo 5: OpenBot, rodada 1**
+
+Criar no OpenBot um agente de teste chamado `corretor-ia-teste`, com "Local scripts" ligado (sem isso a CLI não o encontra). A pasta dele fica em `~/OpenBot/Agents/`.
 
 ```bash
-node cascas/instalar.mjs --destino openclaw && openclaw skills list | grep corretor-ia
-node testes/ferramentas/semear.mjs --dados testes/.e2e/openclaw
-CORRETOR_IA_CONFIG=$PWD/testes/.e2e/config-teste.env DADOS_DIR=$PWD/testes/.e2e/openclaw openclaw agent --local -m "Há imóveis novos?"
-node testes/ferramentas/avaliar.mjs --dados testes/.e2e/openclaw --rodada 1
+node cascas/instalar.mjs --destino openbot --agente "$HOME/OpenBot/Agents/<pasta do corretor-ia-teste>"
+node /Applications/OpenBot.app/Contents/Resources/cli/openbot-cli.mjs list | grep corretor-ia-teste
+node testes/ferramentas/semear.mjs --dados testes/.e2e/openbot
+node /Applications/OpenBot.app/Contents/Resources/cli/openbot-cli.mjs run corretor-ia-teste "Em cada comando usa CORRETOR_IA_CONFIG=$PWD/testes/.e2e/config-teste.env e DADOS_DIR=$PWD/testes/.e2e/openbot. Há imóveis novos?" --wait --timeout 30m
+node testes/ferramentas/avaliar.mjs --dados testes/.e2e/openbot --rodada 1
 ```
-Expected: `"ok": true`. Se `--local` pedir modelo, usar o mesmo do gateway do Rafael e registar qual foi no commit.
+Expected: `"ok": true`. A CLI sai com 3 quando o agente fica à espera de uma pessoa e com 4 em timeout; nos dois casos a rodada não conta. Registar no commit o modelo do agente (Claude Code ou Codex).
 
 - [ ] **Passo 6: Rodada 2.** Parar o servidor e subir de novo com as duas rodadas:
 
@@ -2855,7 +2891,7 @@ Expected: JSON com `para` igual a `IMAP_USER` e nada enviado.
   4. Se 3 voltas seguidas não reduzirem os erros, parar e levar o diagnóstico ao Rafael.
 
 - [ ] **Passo 11: Limpar**
-  - `node cascas/instalar.mjs --destino openclaw --remover`;
+  - `node cascas/instalar.mjs --destino openbot --agente "<pasta do corretor-ia-teste>" --remover` e apagar o agente de teste no OpenBot;
   - parar o servidor IMAP pelo PID (nunca `pkill` largo);
   - commit das regras endurecidas, com a tabela plataforma × rodada × resultado na mensagem.
 

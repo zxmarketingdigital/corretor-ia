@@ -10,7 +10,7 @@ A base é a Mesa do Consultor, a app em React e Supabase feita na turma anterior
 
 | Decisão | Escolha | Motivo |
 | --- | --- | --- |
-| Formas de uso | Um núcleo único com 3 formas de uso: skill de Claude Code e Codex, pacote OpenClaw/Grok Bot e rotina diária | Uma lógica só, com três portas de entrada |
+| Formas de uso | Um núcleo único com 3 formas de uso: skill de Claude Code e Codex, skill num agente do OpenBot (ou no Grok Bot) e rotina diária | Uma lógica só, com três portas de entrada |
 | Dados | Pasta local em JSON, com Excel gerado quando o corretor pede | Sem conta e sem configuração |
 | Entrada de imóveis | Só os alertas de e-mail dos portais (Idealista, Imovirtual, Casa Sapo, Supercasa) | Raspar os portais viola os termos de uso deles |
 | Limite de ação | O agente prepara a mensagem e o corretor envia | O agente nunca envia nada por conta própria |
@@ -36,7 +36,7 @@ corretor-ia/
 │   └── estado.json           último UID lido e e-mails ignorados
 ├── cascas/
 │   ├── claude-codex/         SKILL para Claude Code e Codex
-│   ├── openclaw/             pacote para OpenClaw e Grok Bot
+│   ├── openbot/              skill para um agente do OpenBot e para o Grok Bot
 │   └── rotina/               agendamento das rodadas diárias
 └── adaptadores/
     └── mesa-supabase.md      modo C: mesmos campos, gravados no Supabase da Mesa do aluno
@@ -114,11 +114,11 @@ Quem usa o Codex troca `claude` por `codex`.
 4. **Compradores.** O corretor dita os dados ("Ana, T2, até 350 mil, Alvalade ou Areeiro, com garagem") e o agente grava o comprador e a pesquisa.
 5. **Forma de uso.** O agente pergunta onde o corretor quer receber os resumos:
    - **Claude Code ou Codex:** já fica pronto.
-   - **OpenClaw ou Grok Bot:** copia o pacote de `cascas/openclaw/` e configura o agendamento.
+   - **OpenBot ou Grok Bot:** instala a skill na pasta do agente com `cascas/openbot/` e cria a Rotina das rodadas no OpenBot.
    - **Rotina:** agenda as rodadas diárias.
 6. **Rodada de teste.** Lê os alertas que já estão na caixa e mostra o primeiro resumo.
 
-O README traz dois limites. A rotina só corre com o computador ligado, ou com o OpenClaw num servidor. E o formato exato do pacote para OpenClaw e Grok Bot é confirmado na documentação atual deles durante a implementação, não de memória.
+O README traz dois limites. A rotina só corre com o computador ligado, também quando é a Rotina do OpenBot. E o formato exato para o Grok Bot é confirmado na documentação atual dele durante a implementação, não de memória.
 
 ## Testes e critérios de aceite
 
@@ -126,7 +126,7 @@ O agente só vai para os alunos depois de passar o mesmo gabarito nas três form
 
 - **Corpus real.** São 3 a 5 e-mails de alerta verdadeiros por portal, guardados em `testes/emails/` com o nome e o telefone do consultor anonimizados. Eles vêm de alertas que o Rafael ou um aluno reencaminham, ou de alertas criados numa caixa de teste (criar essa conta fica com o Rafael).
 - **Gabarito.** `testes/gabarito.json` tem 5 compradores × cerca de 20 anúncios, com o resultado esperado (✅, ⚠️ ou ❌) e o motivo de cada um. Os casos saem dos testes já revistos da Mesa (`criterios.test.ts` e os de dedup).
-- **Mesma rodada nas 3 formas de uso.** O corpus corre no Claude Code, no Codex e no OpenClaw e cada resultado é comparado com o gabarito. Se uma plataforma falhar, a regra em `regras/` é endurecida até passar, sem passar a lógica para script.
+- **Mesma rodada nas 3 formas de uso.** O corpus corre no Claude Code, no Codex e no OpenBot e cada resultado é comparado com o gabarito. Se uma plataforma falhar, a regra em `regras/` é endurecida até passar, sem passar a lógica para script.
 - **Scripts.** `ler-alertas.mjs` corre contra um servidor IMAP local de teste e tem de ler só a etiqueta, respeitar o UID e não reprocessar. `exportar-excel.mjs` tem de abrir no Excel com a foto na célula.
 - **Instalação do zero.** Num Mac e num Windows limpos, desde o `gh repo clone` até ao primeiro resumo, com o tempo cronometrado.
 
@@ -149,10 +149,12 @@ O agente só vai para os alunos depois de passar o mesmo gabarito nas três form
 | O modelo varia entre plataformas | Regras em tabela fechada, validação de schema antes de gravar e gabarito nas 3 formas de uso |
 | A palavra-passe de aplicação abre a caixa pessoal inteira | Aviso explícito na instalação, leitura só da etiqueta, credencial fora do repo e revogável no Google |
 | Os portais mudam o formato do e-mail de alerta | A extração é feita pelo modelo e não por parser fixo, e o corpus de teste é renovado quando um alerta falhar |
-| A rotina depende do computador ligado | Limite dito no README, com o OpenClaw num servidor como alternativa |
+| A rotina depende do computador ligado | Limite dito no README; para correr sempre, um computador que fica ligado (com o OpenBot aberto, se for essa a forma de uso) |
 
 - [ ] Conseguir o corpus de e-mails reais: o Rafael ou um aluno reencaminha, ou o Rafael cria a caixa de teste
 - [x] Decidir os portais do modo C (decidido no plano, Tarefa 12): a tabela `anuncios` da Mesa só aceita Imovirtual, Casa Sapo, CasaYes e Outro. Idealista e Supercasa caem em "Outro", a menos que o aluno aplique uma migração na Mesa dele
 - [x] Incluir o CasaYes no filtro do Gmail, porque a Mesa já o reconhece (Tarefa 9 do plano)
-- [x] Confirmar na documentação atual o formato do pacote para OpenClaw e Grok Bot (confirmado no OpenClaw 2026.3.8: docs/tools/skills.md e docs/automation/cron-jobs.md)
+- [x] Confirmar o formato no OpenBot (openbot.run), confirmado no app instalado em 09/Dez/26: skills em `.claude/skills/` e `.agents/skills/` da pasta do agente (`~/OpenBot/Agents/<id>/`), Rotinas por horário ou webhook com entrega no WhatsApp ou Telegram e silêncio com `[[no-update]]`, CLI `openbot-cli run`
+- [ ] Confirmar o formato do Grok Bot na documentação atual dele, durante a implementação
+- [ ] Licença do OpenBot (PolyForm Noncommercial): confirmar com licenses@openbot.run se o uso por corretores, que é comercial, exige licença
 - [x] Depois da aprovação desta spec: copiá-la para `docs/superpowers/specs/2026-12-09-corretor-ia-design.md` no repo e escrever o plano de implementação
