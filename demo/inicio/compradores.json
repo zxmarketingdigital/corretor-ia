@@ -1,0 +1,4 @@
+[
+  {"id": "0b5f6c1e-1a11-4c3a-9f01-000000000001", "nome": "Ana", "contacto": "+351 900 000 001", "criado_em": "2026-12-01T10:00:00.000Z"},
+  {"id": "0b5f6c1e-1a11-4c3a-9f01-000000000002", "nome": "Bruno", "contacto": "bruno@exemplo.pt", "criado_em": "2026-12-02T15:30:00.000Z"}
+]

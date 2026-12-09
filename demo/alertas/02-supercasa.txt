@@ -1,0 +1,16 @@
+UID: 2
+De: alertas@supercasa.pt
+Para: corretor.demo@exemplo.pt
+Data: 2026-12-09 09:40
+Assunto: Supercasa · Novos imóveis na sua pesquisa
+
+Novidades para si:
+
+• T2 · Lumiar, Lisboa · 389.000 € · 85 m² · Ano 2024 · Estacionamento: Sim
+  Ref. LUM-101 · Casas Demo Lisboa · Rui Martins · 900 000 011
+  https://supercasa.pt/venda-apartamento-t2-lisboa-lumiar/i1010101
+
+• T2 · Telheiras, Lisboa · 380.000 € · 92 m² · Ano 2025
+  Ref. TEL-220 · Imobiliária Exemplo Norte · Sofia Pereira · +351 900 000 013
+  Foto: https://img.exemplo.pt/tel-220.jpg
+  https://supercasa.pt/venda-apartamento-t2-lisboa-telheiras/i2020220

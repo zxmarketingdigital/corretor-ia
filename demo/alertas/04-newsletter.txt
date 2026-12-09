@@ -1,0 +1,8 @@
+UID: 4
+De: newsletter@idealista.pt
+Para: corretor.demo@exemplo.pt
+Data: 2026-12-09 12:00
+Assunto: O mercado imobiliário em dezembro
+
+Preços em Lisboa sobem 1,2% em novembro. Leia o relatório completo no nosso blogue:
+https://www.idealista.pt/news/relatorio-dezembro

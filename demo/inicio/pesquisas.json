@@ -1,0 +1,4 @@
+[
+  {"id": "5a1d2e3f-2b22-4d4b-8a02-000000000001", "comprador_id": "0b5f6c1e-1a11-4c3a-9f01-000000000001", "tipologia": "T2", "preco_max": 400000, "zonas": ["Lisboa/Lumiar", "Lisboa/Telheiras"], "garagem_obrigatoria": true, "menos_de_anos": 4, "novos_desde": null},
+  {"id": "5a1d2e3f-2b22-4d4b-8a02-000000000002", "comprador_id": "0b5f6c1e-1a11-4c3a-9f01-000000000002", "tipologia": "T3", "preco_max": 600000, "zonas": ["Cascais/Carcavelos", "Oeiras/Paço de Arcos"], "garagem_obrigatoria": false, "menos_de_anos": null, "novos_desde": null}
+]

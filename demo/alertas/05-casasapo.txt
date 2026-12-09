@@ -1,0 +1,9 @@
+UID: 5
+De: alertas@casa.sapo.pt
+Para: corretor.demo@exemplo.pt
+Data: 2026-12-09 13:30
+Assunto: Casa Sapo · 1 imóvel novo
+
+Apartamento T2 · Lumiar, Lisboa · Preço sob consulta · 80 m²
+Imobiliária Exemplo Sul
+https://casa.sapo.pt/venda/apartamento-t2-lisboa-lumiar-8812

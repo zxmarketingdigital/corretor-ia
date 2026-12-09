@@ -1,0 +1,32 @@
+UID: 1
+De: alertas@idealista.pt
+Para: corretor.demo@exemplo.pt
+Data: 2026-12-09 08:12
+Assunto: 3 novos imóveis para a sua pesquisa "T2 e T3 Lisboa e Linha"
+
+Olá! Encontrámos 3 novos anúncios que correspondem à sua pesquisa.
+
+---
+Apartamento T2 em Lumiar, Lisboa
+395.000 €  ·  85 m²  ·  Ano de construção: 2024  ·  Garagem incluída
+Referência: LUM-101
+Anunciante: Casas Demo Lisboa · Consultor: Rui Martins · Tel.: 900 000 011 · rui.martins@exemplo.pt
+Foto: https://img.exemplo.pt/lum-101.jpg
+Ver anúncio: https://www.idealista.pt/imovel/33100101/?utm_source=alerta&utm_medium=email
+
+---
+Apartamento T2 em Carnide, Lisboa
+350.000 €  ·  78 m²  ·  Ano de construção: 2019  ·  Com lugar de garagem
+Referência: CRN-55
+Anunciante: Imobiliária Exemplo Oeste · Tel.: 900 000 014
+Ver anúncio: https://www.idealista.pt/imovel/33100555/
+
+---
+Moradia T3 em Carcavelos, Cascais
+575.000 €  ·  140 m²  ·  Ano de construção: 2010
+Referência: CAR-330
+Anunciante: Imobiliária Exemplo Costa · Consultora: Marta Sousa · Tel.: 900 000 012
+Foto: https://img.exemplo.pt/car-330.jpg
+Ver anúncio: https://www.idealista.pt/imovel/33100330/?utm_campaign=alerta
+
+Para deixar de receber estes alertas, altere as suas preferências.
