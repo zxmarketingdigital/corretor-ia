@@ -27,6 +27,10 @@ Depois responda "contactei 1" e ele regista o contacto. Para repetir: `node demo
 
 Sim. O repositório tem `AGENTS.md`, que o Codex lê, e `CLAUDE.md`, que o Claude Code lê. Os dois apontam para o mesmo `SKILL.md`.
 
+## A equipe completa: 8 agentes
+
+O Corretor IA é o Caçador de imóveis de uma equipe de 8 agentes. O plano da equipe inteira (papéis, skills, prompts, conectores, rotinas e fases) está em [`docs/plano-time-de-agentes.md`](docs/plano-time-de-agentes.md).
+
 ## Próximo passo
 
 A leitura direta do Gmail, a rotina diária e a instalação num agente do OpenBot estão em `docs/superpowers/plans/`.
