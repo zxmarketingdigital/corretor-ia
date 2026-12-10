@@ -35,6 +35,3 @@ O Corretor IA é o Caçador de imóveis de uma equipe de 8 agentes. O plano da e
 
 A leitura direta do Gmail, a rotina diária e a instalação num agente do OpenBot estão em `docs/superpowers/plans/`.
 
-## Suporte
-
-https://suporte.zxlab.com.br/hub · contato@zxlab.com.br
